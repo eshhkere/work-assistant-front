@@ -1,0 +1,171 @@
+<div class="admin-panel-container">
+  <!-- Заголовок -->
+  <div class="admin-header">
+    <button class="back-btn" (click)="goBack()">
+      Назад
+    </button>
+    <h1>Админ панель</h1>
+  </div>
+
+  <!-- Блок основных метрик -->
+  <div class="metrics-section">
+    <div class="section-header" (click)="toggleMetrics()">
+      <h2>Основные метрики</h2>
+      <span class="arrow" [class.rotated]="metricsExpanded">▼</span>
+    </div>
+    
+    <div class="metrics-content" [class.expanded]="metricsExpanded" *ngIf="metrics">
+      <div class="period-select">
+        <label>Период: </label>
+        <select [ngModel]="selectedWindow" (ngModelChange)="onWindowChange($event)">
+          <option value="today">Сегодня</option>
+          <option value="yesterday">Вчера</option>
+          <option value="7d">За 7 дней</option>
+          <option value="30d">За 30 дней</option>
+        </select>
+      </div>
+      
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon">🙂</div>
+          <div class="metric-content">
+            <h3>Зарегистрированные пользователи</h3>
+            <p class="metric-value">{{ formatNumber(metrics.registeredUsers || 0) }}</p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">⚡</div>
+          <div class="metric-content">
+            <h3>Активные пользователи</h3>
+            <p class="metric-value">{{ formatNumber(metrics.activeUsers || 0) }}</p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">📝</div>
+          <div class="metric-content">
+            <h3>Новые вакансии</h3>
+            <p class="metric-value">{{ formatNumber(metrics.newVacancies || 0) }}</p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">📤</div>
+          <div class="metric-content">
+            <h3>Отклики</h3>
+            <p class="metric-value">{{ formatNumber(metrics.responsesCount || 0) }}</p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">📈</div>
+          <div class="metric-content">
+            <h3>Коэффициент откликов</h3>
+            <p class="metric-value">{{ (metrics.responseRate || 0).toFixed(2) }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Блок модерирования -->
+  <div class="moderation-section">
+    <div class="section-header" (click)="toggleModeration()">
+      <h2>Модерирование</h2>
+      <span class="arrow" [class.rotated]="moderationExpanded">▼</span>
+    </div>
+    
+    <div class="users-block" *ngIf="moderationExpanded">
+      <h3>Управление пользователями</h3>
+      
+      <div class="search-container">
+        <input 
+          type="text" 
+          placeholder="Поиск пользователя..."
+          [(ngModel)]="userSearchTerm"
+          (keyup.enter)="onUserSearch()">
+        <button (click)="onUserSearch()">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.5 17.5L13.8808 13.8808M13.8808 13.8808C14.4999 13.2617 14.991 12.5268 15.326 11.7179C15.6611 10.9091 15.8335 10.0422 15.8335 9.16666C15.8335 8.29115 15.6611 7.42422 15.326 6.61537C14.991 5.80651 14.4999 5.07156 13.8808 4.45249C13.2618 3.83342 12.5268 3.34234 11.718 3.0073C10.9091 2.67226 10.0422 2.49982 9.16667 2.49982C8.29116 2.49982 7.42424 2.67226 6.61538 3.0073C5.80652 3.34234 5.07157 3.83342 4.4525 4.45249C3.20223 5.70276 2.49983 7.3985 2.49983 9.16666C2.49983 10.9348 3.20223 12.6305 4.4525 13.8808C5.70277 15.1311 7.39851 15.8335 9.16667 15.8335C10.9348 15.8335 12.6306 15.1311 13.8808 13.8808Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="users-list" *ngIf="!usersLoading">
+        <div class="user-card" *ngFor="let user of users">
+          <div class="user-info">
+            <h4>{{ user.user_name }}</h4>
+            <p><strong>Роль:</strong> {{ user.user_role === 'employer' ? 'Работодатель' : 'Соискатель' }}</p>
+            <p><strong>Регистрация:</strong> {{ user.created_at | date:'dd.MM.yyyy HH:mm' }}</p>
+            <p><strong>Последний вход:</strong> {{ user.last_login_at | date:'dd.MM.yyyy HH:mm' }}</p>
+            <p><strong>USER_ID:</strong> {{ user.user_id }}</p>
+            <p><strong>TG_ID:</strong> {{ user.tg }}</p>
+            <p><strong>TG_USERNAME:</strong> {{ user.tg_username || 'Не указан' }}</p>
+            <p><strong>Телефон:</strong> {{ user.phone || 'Не указан' }}</p>
+            <p><strong>Рейтинг:</strong> {{ user.rating }}</p>
+            
+            <!-- <span class="status" [class.banned]="user.status === 'banned'">
+              {{ user.status === 'banned' ? 'Забанен' : 'Активен' }}
+            </span> -->
+            <div class="status-row">
+              <span class="status" [class.admin]="user.is_admin" [class.user]="!user.is_admin">
+                {{ user.is_admin ? 'Администратор' : 'Пользователь' }}
+              </span>
+              <!-- <span class="status" [class.active]="user.status !== 'banned'" [class.banned]="user.status === 'banned'">
+                {{ user.status === 'banned' ? 'Забанен' : 'Активен' }}
+              </span> -->
+            </div>
+            
+          </div>
+          <!-- <button 
+            class="action-btn" 
+            [class.ban]="user.status === 'active'"
+            [class.unban]="user.status === 'banned'"
+            (click)="user.status === 'active' ? banUser(user) : unbanUser(user)">
+            {{ user.status === 'active' ? 'Заблокировать' : 'Разблокировать' }}
+          </button> -->
+          <button class="action-btn">временно не работает</button>
+        </div>
+      </div>
+
+      <!-- Пагинация пользователей -->
+      <div class="pagination" *ngIf="false">
+        <button 
+          (click)="loadUsers(currentUserPage - 1)">
+          ←
+        </button>
+        
+        <span 
+          *ngFor="let page of getUserPages()"
+          class="page-number"
+          [class.active]="page === currentUserPage"
+          (click)="loadUsers(page)">
+          {{ page }}
+        </span>
+        
+        <button 
+          (click)="loadUsers(currentUserPage + 1)">
+          →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно подтверждения удаления -->
+<!-- <div class="modal-overlay" *ngIf="showDeleteConfirm" (click)="closeDeleteConfirm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h3>Подтверждение действия</h3>
+    <p>
+      Вы уверены, что хотите 
+      <span *ngIf="itemToDelete?.type === 'user'">забанить пользователя</span>
+      <span *ngIf="itemToDelete?.type === 'vacancy'">удалить вакансию</span>
+      <strong>"{{ itemToDelete?.name }}"</strong>?
+    </p>
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="closeDeleteConfirm()">Отмена</button>
+      <button class="btn-confirm" (click)="confirmDelete()">Подтвердить</button>
+    </div>
+  </div>
+</div> -->

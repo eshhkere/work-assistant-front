@@ -1,0 +1,59 @@
+<!-- Оставляем только auth-container -->
+<div class="auth-container">
+
+    <h2 class="auth-title">Авторизация</h2>
+
+    <form (ngSubmit)="submitForm()" class="auth-form">
+    
+    <!-- Поле Имя -->
+    <div class="form-group">
+        <label for="userName">Имя</label>
+        <div class="input-wrapper">
+        <input 
+            type="text" 
+            id="userName" 
+            name="userName" 
+            [(ngModel)]="userName" 
+            placeholder="Введите имя"
+            autocomplete="off">
+        
+        <div class="validation-icon" *ngIf="userName.trim().length >= 2">
+            <svg width="14" height="10" viewBox="0 0 14 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 5L4.5 8.5L12.5 1" stroke="#549DEC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        </div>
+    </div>
+
+    <!-- Роль -->
+    <div class="form-group role-group">
+        <label>Роль</label>
+        <div class="roles-row">
+        <div 
+            class="role-btn" 
+            [class.active]="selectedRole === 'finder'"
+            (click)="setRole('finder')">
+            Соискатель
+        </div>
+        
+        <div 
+            class="role-btn" 
+            [class.active]="selectedRole === 'employer'"
+            (click)="setRole('employer')">
+            Работодатель
+        </div>
+        </div>
+    </div>
+
+    <!-- Кнопка -->
+    <button 
+        type="submit" 
+        class="btn-submit" 
+        [disabled]="!isFormValid()">
+        <span *ngIf="!isLoading">Авторизоваться</span>
+        <span *ngIf="isLoading">Загрузка...</span>
+    </button>
+
+    </form>
+
+  </div>

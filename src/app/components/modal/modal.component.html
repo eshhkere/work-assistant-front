@@ -1,0 +1,19 @@
+<div *ngIf="subscriptionService.showModal" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeModal()" aria-label="Закрыть">×</button>
+    
+    <h2 class="modal-title">Подпишитесь на канал</h2>
+    
+    <p class="modal-text">
+      Заходите в наш Telegram — там все самые свежие подработки и актуальные вакансии 😊
+    </p>
+    
+    <a 
+      href="{{subscriptionService.channelUrl}}" 
+      target="_blank" 
+      class="subscribe-btn"
+      (click)="openChannel()">
+      Подписаться на канал
+    </a>
+  </div>
+</div>
